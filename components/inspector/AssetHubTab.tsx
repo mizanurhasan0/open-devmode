@@ -94,21 +94,21 @@ export function AssetHubTab({ doc, figmaToken, onSelectNode }: AssetHubTabProps)
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Assets ({assets.length})
         </span>
         <button
           type="button"
           onClick={handleDownloadManifest}
           disabled={assets.length === 0}
-          className="inline-flex items-center gap-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-1 text-[11px] font-medium text-slate-200 disabled:opacity-40 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
         >
           <FileJson className="w-3.5 h-3.5" />
           Download Manifest (.json)
         </button>
       </div>
 
-      {exportError && <p className="text-[11px] text-rose-400">{exportError}</p>}
+      {exportError && <p className="text-[11px] text-rose-600 dark:text-rose-400">{exportError}</p>}
 
       {assets.length === 0 ? (
         <p className="text-xs text-slate-500 text-center py-8">
@@ -122,19 +122,21 @@ export function AssetHubTab({ doc, figmaToken, onSelectNode }: AssetHubTabProps)
             return (
               <div
                 key={asset.id}
-                className="rounded-md bg-slate-900 border border-slate-800 p-2.5 space-y-2"
+                className="rounded-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-slate-200 truncate">{asset.name}</p>
-                    <p className="text-[10px] font-mono text-slate-400">
+                    <p className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+                      {asset.name}
+                    </p>
+                    <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                       {asset.type} · {Math.round(asset.bounds.width)}×{Math.round(asset.bounds.height)}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onSelectNode(asset.id)}
-                    className="inline-flex items-center gap-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-1 text-[11px] font-medium text-slate-300 shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 px-2 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer"
                     title="Focus layer"
                   >
                     <Crosshair className="w-3 h-3" />
@@ -148,7 +150,7 @@ export function AssetHubTab({ doc, figmaToken, onSelectNode }: AssetHubTabProps)
                       type="button"
                       disabled={exportingKey !== null}
                       onClick={() => handleExport(asset.id, 'svg')}
-                      className="flex-1 inline-flex items-center justify-center gap-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 text-[11px] font-medium text-slate-200 disabled:opacity-50 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 disabled:opacity-50 cursor-pointer"
                     >
                       {exportingKey === svgKey ? (
                         <Loader2 className="w-3 h-3 animate-spin" />
@@ -161,7 +163,7 @@ export function AssetHubTab({ doc, figmaToken, onSelectNode }: AssetHubTabProps)
                       type="button"
                       disabled={exportingKey !== null}
                       onClick={() => handleExport(asset.id, 'png')}
-                      className="flex-1 inline-flex items-center justify-center gap-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1 text-[11px] font-medium text-slate-200 disabled:opacity-50 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 disabled:opacity-50 cursor-pointer"
                     >
                       {exportingKey === pngKey ? (
                         <Loader2 className="w-3 h-3 animate-spin" />

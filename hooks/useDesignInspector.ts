@@ -30,6 +30,7 @@ export function useDesignInspector() {
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 80, y: 48 });
   const [searchQuery, setSearchQuery] = useState('');
   const [figmaToken, setFigmaToken] = useState('');
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +70,21 @@ export function useDesignInspector() {
       return { ...prev, root: page.root, activePageId: page.id, tokens: extractTokens(page.root) };
     });
   }, [fitToScreen]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      if (typeof document !== 'undefined') {
+        document.documentElement.classList.toggle('dark', next === 'dark');
+      }
+      try {
+        localStorage.setItem('openinspect_theme', next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   const toggleReadyForDev = useCallback((nodeId: string) => {
     setDoc((prev) => ({ ...prev, root: toggleNodeReady(prev.root, nodeId) }));
@@ -139,6 +155,32 @@ export function useDesignInspector() {
     [fitToScreen]
   );
 
+  const importFromWebsiteUrl = useCallback(
+    async (url: string, viewport: 'desktop' | 'mobile' = 'desktop') => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch('/api/website/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, viewport }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to convert website');
+        setDoc(data.document);
+        setSelectedId(data.document.root.children[0]?.id ?? data.document.root.id);
+        fitToScreen(data.document.root);
+        return true;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unknown error');
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [fitToScreen]
+  );
+
   return {
     doc,
     selectedId,
@@ -162,6 +204,8 @@ export function useDesignInspector() {
     searchQuery,
     setSearchQuery,
     figmaToken,
+    theme,
+    toggleTheme,
     loading,
     error,
     setError,
@@ -169,5 +213,6 @@ export function useDesignInspector() {
     importFromFigmaUrl,
     importFromJson,
     importFromFigFile,
+    importFromWebsiteUrl,
   };
 }

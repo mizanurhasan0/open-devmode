@@ -92,7 +92,7 @@ export interface DesignTokenSet {
 export interface DesignDocument {
   id: string;
   name: string;
-  source: 'demo' | 'figma-api' | 'json' | 'fig-file';
+  source: 'demo' | 'figma-api' | 'json' | 'fig-file' | 'website';
   fileKey?: string;
   lastModified?: string;
   root: DesignNode;

@@ -98,10 +98,10 @@ function LayerRow({
         className={[
           'group flex h-7 cursor-pointer select-none items-center gap-1.5 pr-2 text-xs transition-colors',
           isSelected
-            ? 'bg-blue-600/25 text-blue-200'
+            ? 'bg-blue-50 text-blue-700 dark:bg-blue-600/25 dark:text-blue-200'
             : isHovered
-              ? 'bg-slate-800/80 text-slate-100'
-              : 'text-slate-300 hover:bg-slate-900/80',
+              ? 'bg-slate-100 text-slate-900 dark:bg-slate-800/80 dark:text-slate-100'
+              : 'text-slate-700 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:bg-slate-900/80',
           !node.visible ? 'opacity-45' : '',
         ].join(' ')}
       >
@@ -112,7 +112,7 @@ function LayerRow({
             e.stopPropagation();
             if (hasChildren) onToggleCollapse(node.id);
           }}
-          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded text-slate-500 hover:text-slate-200 ${
+          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 ${
             hasChildren ? 'visible' : 'invisible'
           }`}
         >
@@ -123,9 +123,9 @@ function LayerRow({
           type={node.type}
           className={`h-3.5 w-3.5 shrink-0 ${
             isSelected
-              ? 'text-blue-400'
+              ? 'text-blue-600 dark:text-blue-400'
               : node.type === 'COMPONENT' || node.type === 'INSTANCE'
-                ? 'text-purple-400'
+                ? 'text-purple-600 dark:text-purple-400'
                 : 'text-slate-400'
           }`}
         />
@@ -183,30 +183,30 @@ export function LayerTree({
   };
 
   return (
-    <aside className="w-64 shrink-0 bg-slate-950 border-r border-slate-800 flex flex-col select-none">
-      <div className="border-b border-slate-800 p-2.5">
+    <aside className="w-64 shrink-0 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col select-none">
+      <div className="border-b border-slate-200 dark:border-slate-800 p-2.5">
         <div className="mb-2 flex items-center justify-between px-0.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Layers
           </span>
-          <span className="text-[10px] text-slate-500">{root.name}</span>
+          <span className="text-[10px] text-slate-400 dark:text-slate-500">{root.name}</span>
         </div>
 
         <div className="relative flex items-center">
-          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-500" />
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search layers..."
-            className="h-7 w-full rounded-md border border-slate-800 bg-slate-900 pl-8 pr-7 text-xs text-slate-200 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+            className="h-7 w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 pl-8 pr-7 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 text-slate-500 hover:text-slate-300"
+              className="absolute right-2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
             >
               <X className="h-3 w-3" />
             </button>
@@ -228,7 +228,7 @@ export function LayerTree({
             onHover={onHover}
           />
         ) : (
-          <div className="px-4 py-8 text-center text-xs text-slate-500">
+          <div className="px-4 py-8 text-center text-xs text-slate-400 dark:text-slate-500">
             No layers match &ldquo;{searchQuery}&rdquo;
           </div>
         )}

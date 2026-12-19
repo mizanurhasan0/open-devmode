@@ -125,7 +125,7 @@ function CanvasNode({ node, parentBounds, onSelect, onHover }: CanvasNodeProps) 
         />
       )}
       {node.readyForDev && (
-        <span className="pointer-events-none absolute left-1.5 top-1.5 z-10 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-slate-950 shadow-sm">
+        <span className="pointer-events-none absolute left-0 -top-5 z-10 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-slate-950 shadow-sm">
           Ready
         </span>
       )}
@@ -295,12 +295,11 @@ export function DesignCanvas({
         }
       }}
       style={{
-        backgroundImage: 'radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px)',
         backgroundSize: `${20 * zoom}px ${20 * zoom}px`,
         backgroundPosition: `${pan.x}px ${pan.y}px`,
       }}
       className={[
-        'relative flex-1 overflow-hidden bg-[#0B0F19] select-none',
+        'relative flex-1 overflow-hidden bg-slate-100 dark:bg-[#0B0F19] bg-[radial-gradient(rgba(100,116,139,0.24)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(148,163,184,0.16)_1px,transparent_1px)] select-none',
         isPanning ? 'cursor-grabbing' : spacePressed ? 'cursor-grab' : 'cursor-default',
       ].join(' ')}
     >

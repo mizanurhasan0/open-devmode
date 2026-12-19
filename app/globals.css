@@ -1,6 +1,13 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  color-scheme: light;
+}
+
+:root.dark {
   --background: #070b14;
   --foreground: #f1f5f9;
   color-scheme: dark;
@@ -45,7 +52,7 @@ body {
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.55);
+  background: rgba(100, 116, 139, 0.6);
 }
 
 *::-webkit-scrollbar-corner {
@@ -53,6 +60,6 @@ body {
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.35);
-  color: #f8fafc;
+  background: rgba(99, 102, 241, 0.3);
+  color: inherit;
 }

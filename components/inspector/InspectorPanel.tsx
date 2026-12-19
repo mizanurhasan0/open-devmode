@@ -116,8 +116,8 @@ export function InspectorPanel({
       : null;
 
   return (
-    <aside className="w-80 bg-slate-950 border-l border-slate-800 flex flex-col text-slate-200 h-full overflow-hidden shrink-0">
-      <div className="flex border-b border-slate-800 bg-slate-900/50 shrink-0">
+    <aside className="w-80 bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 flex flex-col text-slate-800 dark:text-slate-200 h-full overflow-hidden shrink-0">
+      <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 shrink-0">
         {(['inspect', 'assets', 'tokens'] as const).map((t) => (
           <button
             key={t}
@@ -125,8 +125,8 @@ export function InspectorPanel({
             onClick={() => setTab(t)}
             className={`flex-1 py-2.5 text-xs font-medium capitalize border-b-2 transition-colors cursor-pointer ${
               tab === t
-                ? 'border-indigo-500 text-indigo-300 bg-slate-900'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-600 dark:border-indigo-500 text-indigo-600 dark:text-indigo-300 bg-white dark:bg-slate-900'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             {t}
@@ -139,7 +139,9 @@ export function InspectorPanel({
           selectedNode ? (
             <>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-white truncate">{selectedNode.name}</h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  {selectedNode.name}
+                </h3>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {onToggleReadyForDev && (
                     <button
@@ -149,22 +151,22 @@ export function InspectorPanel({
                       title="Ready for Dev"
                       className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium border transition-colors cursor-pointer ${
                         selectedNode.readyForDev
-                          ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                          : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
+                          ? 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                       }`}
                     >
                       <CheckCircle2 className="w-3 h-3" />
                       <span>Ready for Dev</span>
                     </button>
                   )}
-                  <span className="rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] font-mono text-indigo-300">
+                  <span className="rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 text-[10px] font-mono text-indigo-600 dark:text-indigo-300">
                     {selectedNode.type}
                   </span>
                 </div>
               </div>
 
               <section className="space-y-2">
-                <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Layout &amp; Bounds
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -176,10 +178,10 @@ export function InspectorPanel({
                   ].map(([label, val]) => (
                     <div
                       key={String(label)}
-                      className="flex items-center justify-between rounded bg-slate-900 border border-slate-800 px-2.5 py-1.5"
+                      className="flex items-center justify-between rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5"
                     >
                       <span className="text-slate-500 font-medium">{label}</span>
-                      <span className="font-mono text-slate-200">
+                      <span className="font-mono text-slate-800 dark:text-slate-200">
                         {formatUnit(Number(val), unit)}
                       </span>
                     </div>
@@ -189,20 +191,22 @@ export function InspectorPanel({
                 <BoxModelView node={selectedNode} unit={unit} />
 
                 {selectedNode.layout && selectedNode.layout.mode !== 'NONE' && (
-                  <div className="rounded bg-slate-900 border border-slate-800 p-2.5 text-xs space-y-1">
+                  <div className="rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 text-xs space-y-1">
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Auto-Layout</span>
-                      <span className="font-mono text-slate-200">{selectedNode.layout.mode}</span>
+                      <span className="text-slate-500 dark:text-slate-400">Auto-Layout</span>
+                      <span className="font-mono text-slate-800 dark:text-slate-200">
+                        {selectedNode.layout.mode}
+                      </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Gap</span>
-                      <span className="font-mono text-slate-200">
+                      <span className="text-slate-500 dark:text-slate-400">Gap</span>
+                      <span className="font-mono text-slate-800 dark:text-slate-200">
                         {formatUnit(selectedNode.layout.gap, unit)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Padding</span>
-                      <span className="font-mono text-slate-200">
+                      <span className="text-slate-500 dark:text-slate-400">Padding</span>
+                      <span className="font-mono text-slate-800 dark:text-slate-200">
                         {[
                           selectedNode.layout.paddingTop,
                           selectedNode.layout.paddingRight,
@@ -221,21 +225,23 @@ export function InspectorPanel({
                 selectedNode.strokes.length > 0 ||
                 selectedNode.textStyle) && (
                 <section className="space-y-2">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Colors &amp; Typography
                   </h4>
 
                   {selectedNode.fills.map((fill, idx) => (
                     <div
                       key={`${fill.hex}-${idx}`}
-                      className="flex items-center justify-between rounded bg-slate-900 border border-slate-800 px-2.5 py-1.5"
+                      className="flex items-center justify-between rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span
-                          className="w-4 h-4 rounded border border-slate-700 shrink-0"
+                          className="w-4 h-4 rounded border border-slate-300 dark:border-slate-700 shrink-0"
                           style={{ backgroundColor: fill.rgba }}
                         />
-                        <span className="text-xs font-mono text-slate-200 truncate">{fill.hex}</span>
+                        <span className="text-xs font-mono text-slate-800 dark:text-slate-200 truncate">
+                          {fill.hex}
+                        </span>
                       </div>
                       <CopyButton text={fill.hex} />
                     </div>
@@ -244,14 +250,14 @@ export function InspectorPanel({
                   {selectedNode.strokes.map((stroke, idx) => (
                     <div
                       key={`${stroke.color.hex}-${idx}`}
-                      className="flex items-center justify-between rounded bg-slate-900 border border-slate-800 px-2.5 py-1.5"
+                      className="flex items-center justify-between rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className="w-4 h-4 rounded border-2 shrink-0"
                           style={{ borderColor: stroke.color.hex }}
                         />
-                        <span className="text-xs font-mono text-slate-200 truncate">
+                        <span className="text-xs font-mono text-slate-800 dark:text-slate-200 truncate">
                           {stroke.color.hex} ({formatUnit(stroke.width, unit)})
                         </span>
                       </div>
@@ -260,16 +266,16 @@ export function InspectorPanel({
                   ))}
 
                   {selectedNode.textStyle && (
-                    <div className="rounded bg-slate-900 border border-slate-800 p-2.5 text-xs space-y-1">
+                    <div className="rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 text-xs space-y-1">
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-400">Font</span>
-                        <span className="font-medium text-slate-200 truncate">
+                        <span className="text-slate-500 dark:text-slate-400">Font</span>
+                        <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
                           {selectedNode.textStyle.fontFamily}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Size / Weight</span>
-                        <span className="font-mono text-slate-200">
+                        <span className="text-slate-500 dark:text-slate-400">Size / Weight</span>
+                        <span className="font-mono text-slate-800 dark:text-slate-200">
                           {formatUnit(selectedNode.textStyle.fontSize, unit)} /{' '}
                           {selectedNode.textStyle.fontWeight}
                         </span>
@@ -278,15 +284,17 @@ export function InspectorPanel({
                   )}
 
                   {textContrast && (
-                    <div className="flex items-center justify-between rounded bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs">
-                      <span className="text-slate-400">Contrast</span>
+                    <div className="flex items-center justify-between rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs">
+                      <span className="text-slate-500 dark:text-slate-400">Contrast</span>
                       <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                        <span className="text-slate-200">{textContrast.ratio}:1</span>
+                        <span className="text-slate-800 dark:text-slate-200">
+                          {textContrast.ratio}:1
+                        </span>
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                             textContrast.aa
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-rose-500/20 text-rose-300'
+                              ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300'
                           }`}
                         >
                           AA {textContrast.aa ? 'Pass' : 'Fail'}
@@ -294,8 +302,8 @@ export function InspectorPanel({
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                             textContrast.aaa
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-amber-500/20 text-amber-300'
+                              ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
                           }`}
                         >
                           AAA {textContrast.aaa ? 'Pass' : 'Fail'}
@@ -308,13 +316,13 @@ export function InspectorPanel({
 
               <section className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Code
                   </h4>
                   <CopyButton text={codeSnippet} label="Copy" />
                 </div>
 
-                <div className="inline-flex w-full rounded-md bg-slate-900 border border-slate-800 p-0.5">
+                <div className="inline-flex w-full rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-0.5">
                   {CODE_FORMAT_TABS.map(({ id, label }) => (
                     <button
                       key={id}
@@ -322,8 +330,8 @@ export function InspectorPanel({
                       onClick={() => onCodeFormatChange(id)}
                       className={`flex-1 py-1 text-[11px] font-medium rounded transition-colors cursor-pointer ${
                         codeFormat === id
-                          ? 'bg-slate-700 text-white'
-                          : 'text-slate-400 hover:text-slate-200'
+                          ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs dark:shadow-none'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                       }`}
                     >
                       {label}
@@ -331,14 +339,14 @@ export function InspectorPanel({
                   ))}
                 </div>
 
-                <pre className="rounded-md bg-slate-900 border border-slate-800 p-3 text-[11px] font-mono text-slate-200 overflow-x-auto whitespace-pre-wrap break-all">
+                <pre className="rounded-md bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-[11px] font-mono text-slate-800 dark:text-slate-200 overflow-x-auto whitespace-pre-wrap break-all">
                   {codeSnippet}
                 </pre>
               </section>
 
               {canExport && (
                 <section className="space-y-2">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Asset Export
                   </h4>
                   <div className="flex gap-2">
@@ -346,7 +354,7 @@ export function InspectorPanel({
                       type="button"
                       disabled={exporting !== null}
                       onClick={() => handleExport('svg')}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1.5 text-xs font-medium text-slate-200 disabled:opacity-50 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 disabled:opacity-50 cursor-pointer"
                     >
                       {exporting === 'svg' ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -359,7 +367,7 @@ export function InspectorPanel({
                       type="button"
                       disabled={exporting !== null}
                       onClick={() => handleExport('png')}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 py-1.5 text-xs font-medium text-slate-200 disabled:opacity-50 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 disabled:opacity-50 cursor-pointer"
                     >
                       {exporting === 'png' ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -369,18 +377,20 @@ export function InspectorPanel({
                       PNG 2x
                     </button>
                   </div>
-                  {exportError && <p className="text-[11px] text-rose-400">{exportError}</p>}
+                  {exportError && (
+                    <p className="text-[11px] text-rose-600 dark:text-rose-400">{exportError}</p>
+                  )}
                 </section>
               )}
 
-              <section className="rounded-md border border-slate-800 bg-slate-900/60">
+              <section className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
                 <button
                   type="button"
                   onClick={() => setAiOpen((prev) => !prev)}
-                  className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-200 hover:text-white cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white cursor-pointer"
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
                     AI Component Export (BYOK)
                   </span>
                   {aiOpen ? (
@@ -391,12 +401,12 @@ export function InspectorPanel({
                 </button>
 
                 {aiOpen && (
-                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-slate-800">
+                  <div className="px-3 pb-3 pt-1 space-y-2 border-t border-slate-200 dark:border-slate-800">
                     <div className="flex gap-2">
                       <select
                         value={aiProvider}
                         onChange={(e) => setAiProvider(e.target.value as 'gemini' | 'openai')}
-                        className="rounded bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-slate-200"
+                        className="rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs text-slate-900 dark:text-slate-200"
                       >
                         <option value="gemini">Gemini</option>
                         <option value="openai">OpenAI</option>
@@ -406,7 +416,7 @@ export function InspectorPanel({
                         value={aiApiKey}
                         onChange={(e) => setAiApiKey(e.target.value)}
                         placeholder="Enter API key..."
-                        className="flex-1 min-w-0 rounded bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-slate-200 placeholder:text-slate-500"
+                        className="flex-1 min-w-0 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </div>
 
@@ -424,14 +434,14 @@ export function InspectorPanel({
                       Generate React Code
                     </button>
 
-                    {aiError && <p className="text-[11px] text-rose-400">{aiError}</p>}
+                    {aiError && <p className="text-[11px] text-rose-600 dark:text-rose-400">{aiError}</p>}
 
                     {aiCode && (
                       <div className="space-y-1.5">
                         <div className="flex justify-end">
                           <CopyButton text={aiCode} label="Copy" />
                         </div>
-                        <pre className="rounded bg-slate-950 border border-slate-800 p-2.5 text-[11px] font-mono text-slate-200 overflow-x-auto whitespace-pre-wrap break-all max-h-48">
+                        <pre className="rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2.5 text-[11px] font-mono text-slate-800 dark:text-slate-200 overflow-x-auto whitespace-pre-wrap break-all max-h-48">
                           {aiCode}
                         </pre>
                       </div>
@@ -475,23 +485,27 @@ export function InspectorPanel({
             </div>
 
             <section className="space-y-2">
-              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Colors ({doc.tokens.colors.length})
               </h4>
               <div className="space-y-1.5">
                 {doc.tokens.colors.map((c, idx) => (
                   <div
                     key={`${c.hex}-${idx}`}
-                    className="flex items-center justify-between rounded bg-slate-900 border border-slate-800 px-2.5 py-1.5"
+                    className="flex items-center justify-between rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className="w-4 h-4 rounded border border-slate-700 shrink-0"
+                        className="w-4 h-4 rounded border border-slate-300 dark:border-slate-700 shrink-0"
                         style={{ backgroundColor: c.rgba }}
                       />
                       <div className="min-w-0">
-                        <p className="text-xs text-slate-200 truncate">{c.name}</p>
-                        <p className="text-[10px] font-mono text-slate-400">{c.hex}</p>
+                        <p className="text-xs text-slate-800 dark:text-slate-200 truncate">
+                          {c.name}
+                        </p>
+                        <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                          {c.hex}
+                        </p>
                       </div>
                     </div>
                     <CopyButton text={c.hex} />
@@ -501,17 +515,19 @@ export function InspectorPanel({
             </section>
 
             <section className="space-y-2">
-              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Typography ({doc.tokens.typography.length})
               </h4>
               <div className="space-y-1.5">
                 {doc.tokens.typography.map((t, idx) => (
                   <div
                     key={`${t.name}-${idx}`}
-                    className="rounded bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs"
+                    className="rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs"
                   >
-                    <p className="text-slate-200 font-medium truncate">{t.name}</p>
-                    <p className="text-[11px] text-slate-400 font-mono">
+                    <p className="text-slate-800 dark:text-slate-200 font-medium truncate">
+                      {t.name}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                       {t.style.fontFamily} · {formatUnit(t.style.fontSize, unit)} ·{' '}
                       {t.style.fontWeight}
                     </p>
@@ -521,14 +537,14 @@ export function InspectorPanel({
             </section>
 
             <section className="space-y-2">
-              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Border Radii ({doc.tokens.radii.length})
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {doc.tokens.radii.map((r, idx) => (
                   <span
                     key={`${r}-${idx}`}
-                    className="rounded bg-slate-900 border border-slate-800 px-2 py-1 text-xs font-mono text-slate-200"
+                    className="rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-1 text-xs font-mono text-slate-800 dark:text-slate-200"
                   >
                     {formatUnit(r, unit)}
                   </span>
