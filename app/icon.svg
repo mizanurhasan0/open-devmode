@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+    <linearGradient id="accent" x1="14" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="url(#accent)" stroke-width="2.5" />
+  <!-- Inspector selection frame -->
+  <rect x="17" y="17" width="30" height="30" rx="6" stroke="url(#accent)" stroke-width="3" fill="#6366F1" fill-opacity="0.14" />
+  <!-- 4 corner handles -->
+  <rect x="13" y="13" width="8" height="8" rx="2" fill="#F8FAFC" stroke="#6366F1" stroke-width="2" />
+  <rect x="43" y="13" width="8" height="8" rx="2" fill="#F8FAFC" stroke="#6366F1" stroke-width="2" />
+  <rect x="13" y="43" width="8" height="8" rx="2" fill="#F8FAFC" stroke="#10B981" stroke-width="2" />
+  <rect x="43" y="43" width="8" height="8" rx="2" fill="#F8FAFC" stroke="#10B981" stroke-width="2" />
+  <!-- Redline measurement accent -->
+  <line x1="25" y1="32" x2="39" y2="32" stroke="#F43F5E" stroke-width="3" stroke-linecap="round" />
+  <line x1="32" y1="25" x2="32" y2="39" stroke="#F43F5E" stroke-width="3" stroke-linecap="round" />
+</svg>
