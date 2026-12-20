@@ -126,7 +126,7 @@ function CanvasNode({ node, parentBounds, isHitboxOnly = false, onSelect, onHove
           src={node.frameRenderUrl ?? node.imageUrl}
           alt={node.name}
           className={`w-full h-full pointer-events-none select-none ${
-            node.frameRenderUrl ? 'object-contain' : 'object-cover'
+            node.frameRenderUrl ? 'object-fill' : 'object-cover'
           }`}
         />
       )}

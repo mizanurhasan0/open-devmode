@@ -24,7 +24,9 @@ function renderNodeToSvg(node: DesignNode, offsetX: number, offsetY: number): st
   const parts: string[] = [];
   parts.push(`<g id="${escapeXml(node.name)}" opacity="${node.opacity}">`);
 
-  if (node.type === 'TEXT' && node.characters) {
+  if (node.frameRenderUrl) {
+    parts.push(`<image href="${escapeXml(node.frameRenderUrl)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" />`);
+  } else if (node.type === 'TEXT' && node.characters) {
     const fontSize = node.textStyle?.fontSize ?? 14;
     const fontWeight = node.textStyle?.fontWeight ?? 400;
     const fontFamily = escapeXml(node.textStyle?.fontFamily ?? 'Inter, sans-serif');

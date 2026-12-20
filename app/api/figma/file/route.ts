@@ -83,30 +83,50 @@ async function attachDocumentImages(
       });
     }
 
-    // Fetch 1:1 rendered PNGs for top-level frames/components so visual fidelity matches Figma exactly
-    const topFrames =
-      document.root.type === 'CANVAS'
-        ? document.root.children.filter((c) => c.visible && c.bounds.width > 0 && c.bounds.height > 0).slice(0, 20)
-        : document.root.bounds.width > 0
-          ? [document.root]
-          : [];
+    // Fetch 1:1 rendered PNGs for top-level frames across all pages in resilient batches
+    const pageRoots = document.pages?.length ? document.pages.map((p) => p.root) : [document.root];
+    const topFrames: DesignNode[] = [];
+    const seenFrameIds = new Set<string>();
 
-    if (topFrames.length > 0) {
-      const frameIds = topFrames.map((f) => f.id);
-      const frameRes = await fetch(
-        `https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(frameIds.join(','))}&format=png&scale=2`,
-        {
-          headers: { 'X-Figma-Token': token },
-          cache: 'no-store',
-          signal: AbortSignal.timeout(12000),
+    for (const pRoot of pageRoots) {
+      const candidates =
+        pRoot.type === 'CANVAS'
+          ? pRoot.children
+          : [pRoot];
+      for (const c of candidates) {
+        if (!c.visible || c.bounds.width <= 0 || c.bounds.height <= 0) continue;
+        if (seenFrameIds.has(c.id)) continue;
+        seenFrameIds.add(c.id);
+        topFrames.push(c);
+        if (topFrames.length >= 25) break;
+      }
+      if (topFrames.length >= 25) break;
+    }
+
+    const BATCH_SIZE = 5;
+    for (let i = 0; i < topFrames.length; i += BATCH_SIZE) {
+      const batch = topFrames.slice(i, i + BATCH_SIZE);
+      const hasLargeFrame = batch.some((f) => f.bounds.width > 2000 || f.bounds.height > 2500);
+      const scale = hasLargeFrame ? 1 : 2;
+      const frameIds = batch.map((f) => f.id);
+      try {
+        const frameRes = await fetch(
+          `https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(frameIds.join(','))}&format=png&scale=${scale}`,
+          {
+            headers: { 'X-Figma-Token': token },
+            cache: 'no-store',
+            signal: AbortSignal.timeout(25000),
+          }
+        );
+        if (frameRes.ok) {
+          const frameData = (await frameRes.json()) as { images?: Record<string, string | null> };
+          const frameMap = frameData.images ?? {};
+          for (const frame of batch) {
+            if (frameMap[frame.id]) frame.frameRenderUrl = frameMap[frame.id]!;
+          }
         }
-      );
-      if (frameRes.ok) {
-        const frameData = (await frameRes.json()) as { images?: Record<string, string | null> };
-        const frameMap = frameData.images ?? {};
-        for (const frame of topFrames) {
-          if (frameMap[frame.id]) frame.frameRenderUrl = frameMap[frame.id]!;
-        }
+      } catch {
+        // Keep other batches working even if one batch times out
       }
     }
 

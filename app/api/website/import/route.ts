@@ -186,9 +186,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: PROTECTED_ERROR_MESSAGE }, { status: 422 });
     }
 
+    // Trigger lazy-loaded images and wait for webfonts to settle before extracting & capturing
+    await page.evaluate(async () => {
+      document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+        img.setAttribute('loading', 'eager');
+      });
+      const step = Math.max(window.innerHeight, 600);
+      const maxScroll = Math.min(document.documentElement.scrollHeight, 10000);
+      for (let y = 0; y <= maxScroll; y += step) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      window.scrollTo(0, 0);
+      if (document.fonts?.ready) {
+        await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    });
+
     const extracted: ExtractedPageData = await page.evaluate(() => {
-      const MAX_ELEMENTS = 220;
-      const MAX_DEPTH = 8;
+      const MAX_ELEMENTS = 900;
+      const MAX_DEPTH = 12;
       const SKIP_TAGS = new Set([
         'SCRIPT',
         'STYLE',
@@ -457,6 +475,26 @@ export async function POST(request: NextRequest) {
     });
 
     const pageName = extracted.title.trim() || targetUrl.hostname;
+    const captureHeight = Math.min(
+      Math.max(viewportSize.height, extracted.scrollHeight),
+      12000
+    );
+
+    let frameRenderUrl: string | undefined;
+    try {
+      const screenshotBase64 = (await page.screenshot({
+        clip: { x: 0, y: 0, width: viewportSize.width, height: captureHeight },
+        type: 'jpeg',
+        quality: 88,
+        encoding: 'base64',
+      })) as string;
+      if (screenshotBase64) {
+        frameRenderUrl = `data:image/jpeg;base64,${screenshotBase64}`;
+      }
+    } catch {
+      // Fallback to DOM-only rendering if full-page screenshot fails
+    }
+
     const root: DesignNode = {
       id: 'website-root',
       name: pageName,
@@ -466,11 +504,13 @@ export async function POST(request: NextRequest) {
         x: 0,
         y: 0,
         width: viewportSize.width,
-        height: Math.max(viewportSize.height, extracted.scrollHeight),
+        height: captureHeight,
       },
       fills: extracted.bodyFills,
       strokes: [],
       opacity: 1,
+      frameRenderUrl,
+      clipsContent: true,
       children: extracted.children,
     };
 
