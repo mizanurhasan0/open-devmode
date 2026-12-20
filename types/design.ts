@@ -73,6 +73,9 @@ export interface DesignNode {
   exportable?: boolean;
   imageUrl?: string;
   imageRef?: string;
+  frameRenderUrl?: string;
+  clipsContent?: boolean;
+  rotation?: number;
   readyForDev?: boolean;
   children: DesignNode[];
 }

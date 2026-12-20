@@ -43,7 +43,7 @@ export function useDesignInspector() {
     const h = Math.max(target.bounds.height, 240);
     const availW = typeof window !== 'undefined' ? Math.max(window.innerWidth - 576, 400) : 720;
     const availH = typeof window !== 'undefined' ? Math.max(window.innerHeight - 112, 300) : 580;
-    const nextZoom = Math.min(Math.max(Math.min(availW / w, availH / h) * 0.9, 0.25), 1.25);
+    const nextZoom = Math.min(Math.max(Math.min(availW / w, availH / h) * 0.9, 0.08), 1.25);
     setZoom(Math.round(nextZoom * 100) / 100);
     setPan({
       x: Math.round((availW - w * nextZoom) / 2),

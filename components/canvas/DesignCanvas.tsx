@@ -19,7 +19,7 @@ export interface DesignCanvasProps {
   onFitToScreen?: () => void;
 }
 
-const MIN_ZOOM = 0.2;
+const MIN_ZOOM = 0.08;
 const MAX_ZOOM = 3;
 
 function getBorderRadius(node: DesignNode): string | undefined {
@@ -66,11 +66,12 @@ const TEXT_ALIGN_MAP = {
 interface CanvasNodeProps {
   node: DesignNode;
   parentBounds: { x: number; y: number };
+  isHitboxOnly?: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }
 
-function CanvasNode({ node, parentBounds, onSelect, onHover }: CanvasNodeProps) {
+function CanvasNode({ node, parentBounds, isHitboxOnly = false, onSelect, onHover }: CanvasNodeProps) {
   if (!node.visible) return null;
 
   const left = node.bounds.x - parentBounds.x;
@@ -78,6 +79,7 @@ function CanvasNode({ node, parentBounds, onSelect, onHover }: CanvasNodeProps) 
   const fill = node.fills[0];
   const fillColor = fill ? (fill.opacity < 1 ? fill.rgba : fill.hex) : undefined;
   const isText = node.type === 'TEXT';
+  const hasFrameRender = Boolean(node.frameRenderUrl);
 
   const style: React.CSSProperties = {
     position: 'absolute',
@@ -85,11 +87,13 @@ function CanvasNode({ node, parentBounds, onSelect, onHover }: CanvasNodeProps) 
     top,
     width: node.bounds.width,
     height: node.bounds.height,
-    opacity: node.opacity,
+    opacity: isHitboxOnly ? 1 : node.opacity,
     borderRadius: getBorderRadius(node),
-    boxShadow: getBoxShadow(node),
-    backgroundColor: !isText ? fillColor : undefined,
-    color: isText ? fillColor : undefined,
+    boxShadow: isHitboxOnly ? undefined : getBoxShadow(node),
+    backgroundColor: !isHitboxOnly && !hasFrameRender && !isText ? fillColor : undefined,
+    color: !isHitboxOnly && isText ? fillColor : undefined,
+    overflow: node.clipsContent || hasFrameRender ? 'hidden' : undefined,
+    transform: !isHitboxOnly && node.rotation ? `rotate(${node.rotation}deg)` : undefined,
     boxSizing: 'border-box',
   };
 
@@ -117,11 +121,13 @@ function CanvasNode({ node, parentBounds, onSelect, onHover }: CanvasNodeProps) 
         onHover(node.id);
       }}
     >
-      {node.imageUrl && (
+      {(node.frameRenderUrl || (!isHitboxOnly && node.imageUrl)) && (
         <img
-          src={node.imageUrl}
+          src={node.frameRenderUrl ?? node.imageUrl}
           alt={node.name}
-          className="w-full h-full object-cover pointer-events-none select-none"
+          className={`w-full h-full pointer-events-none select-none ${
+            node.frameRenderUrl ? 'object-contain' : 'object-cover'
+          }`}
         />
       )}
       {node.readyForDev && (
@@ -129,12 +135,13 @@ function CanvasNode({ node, parentBounds, onSelect, onHover }: CanvasNodeProps) 
           Ready
         </span>
       )}
-      {isText ? node.characters : null}
+      {!isHitboxOnly && !hasFrameRender && isText ? node.characters : null}
       {node.children.map((child) => (
         <CanvasNode
           key={child.id}
           node={child}
           parentBounds={node.bounds}
+          isHitboxOnly={isHitboxOnly || hasFrameRender}
           onSelect={onSelect}
           onHover={onHover}
         />

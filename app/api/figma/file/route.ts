@@ -83,6 +83,33 @@ async function attachDocumentImages(
       });
     }
 
+    // Fetch 1:1 rendered PNGs for top-level frames/components so visual fidelity matches Figma exactly
+    const topFrames =
+      document.root.type === 'CANVAS'
+        ? document.root.children.filter((c) => c.visible && c.bounds.width > 0 && c.bounds.height > 0).slice(0, 20)
+        : document.root.bounds.width > 0
+          ? [document.root]
+          : [];
+
+    if (topFrames.length > 0) {
+      const frameIds = topFrames.map((f) => f.id);
+      const frameRes = await fetch(
+        `https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(frameIds.join(','))}&format=png&scale=2`,
+        {
+          headers: { 'X-Figma-Token': token },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(12000),
+        }
+      );
+      if (frameRes.ok) {
+        const frameData = (await frameRes.json()) as { images?: Record<string, string | null> };
+        const frameMap = frameData.images ?? {};
+        for (const frame of topFrames) {
+          if (frameMap[frame.id]) frame.frameRenderUrl = frameMap[frame.id]!;
+        }
+      }
+    }
+
     const vectorNodesById = new Map<string, DesignNode[]>();
     walkDocument(document, (node) => {
       if (node.type !== 'VECTOR' || node.imageUrl) return;
@@ -152,9 +179,10 @@ export async function POST(req: NextRequest) {
   }
 
   const { fileKey, nodeId } = parsed;
-  const endpoint = nodeId
-    ? `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${encodeURIComponent(nodeId)}`
-    : `https://api.figma.com/v1/files/${fileKey}?depth=4`;
+  const useFullFile = !nodeId || nodeId === '0:1';
+  const endpoint = useFullFile
+    ? `https://api.figma.com/v1/files/${fileKey}?depth=6`
+    : `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${encodeURIComponent(nodeId)}`;
 
   try {
     const res = await fetch(endpoint, {
@@ -168,13 +196,14 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await res.json();
-    const payload = nodeId
-      ? {
-          name: data.name,
-          lastModified: data.lastModified,
-          document: data.nodes?.[nodeId]?.document,
-        }
-      : data;
+    const payload =
+      !useFullFile && nodeId
+        ? {
+            name: data.name,
+            lastModified: data.lastModified,
+            document: data.nodes?.[nodeId]?.document,
+          }
+        : data;
 
     if (!payload.document) {
       return NextResponse.json(

@@ -92,17 +92,35 @@ export function normalizeFigmaNode(raw: any): DesignNode {
         }
       : undefined;
 
+  const children: DesignNode[] = Array.isArray(raw.children)
+    ? raw.children.map(normalizeFigmaNode)
+    : [];
+
+  let bounds = {
+    x: Math.round(box.x ?? 0),
+    y: Math.round(box.y ?? 0),
+    width: Math.round(box.width ?? 0),
+    height: Math.round(box.height ?? 0),
+  };
+
+  // CANVAS / GROUP nodes may lack absoluteBoundingBox; compute union of visible children
+  if ((bounds.width === 0 || bounds.height === 0) && children.length > 0) {
+    const valid = children.filter((c) => c.visible && c.bounds.width > 0 && c.bounds.height > 0);
+    if (valid.length > 0) {
+      const minX = Math.min(...valid.map((c) => c.bounds.x));
+      const minY = Math.min(...valid.map((c) => c.bounds.y));
+      const maxX = Math.max(...valid.map((c) => c.bounds.x + c.bounds.width));
+      const maxY = Math.max(...valid.map((c) => c.bounds.y + c.bounds.height));
+      bounds = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+    }
+  }
+
   return {
     id: String(raw.id ?? Math.random().toString(36).slice(2)),
     name: String(raw.name ?? 'Layer'),
     type: mapNodeType(raw.type),
     visible: raw.visible !== false,
-    bounds: {
-      x: Math.round(box.x ?? 0),
-      y: Math.round(box.y ?? 0),
-      width: Math.round(box.width ?? 0),
-      height: Math.round(box.height ?? 0),
-    },
+    bounds,
     fills,
     strokes,
     cornerRadius: raw.rectangleCornerRadii ?? raw.cornerRadius,
@@ -113,7 +131,9 @@ export function normalizeFigmaNode(raw: any): DesignNode {
     effects: effects.length > 0 ? effects : undefined,
     exportable: ['COMPONENT', 'INSTANCE', 'VECTOR', 'FRAME'].includes(raw.type),
     imageRef: imageFill?.imageRef,
-    children: Array.isArray(raw.children) ? raw.children.map(normalizeFigmaNode) : [],
+    clipsContent: Boolean(raw.clipsContent),
+    rotation: typeof raw.rotation === 'number' && raw.rotation !== 0 ? Math.round((raw.rotation * 180) / Math.PI) : undefined,
+    children,
   };
 }
 
