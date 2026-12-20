@@ -201,7 +201,7 @@ export async function POST(req: NextRequest) {
   const { fileKey, nodeId } = parsed;
   const useFullFile = !nodeId || nodeId === '0:1';
   const endpoint = useFullFile
-    ? `https://api.figma.com/v1/files/${fileKey}?depth=6`
+    ? `https://api.figma.com/v1/files/${fileKey}`
     : `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${encodeURIComponent(nodeId)}`;
 
   try {
